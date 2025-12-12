@@ -2,7 +2,7 @@ package player:core@0.1.0;
 
 /// The main Player interface exported by this component
 interface player-interface {
-    use types.{value, validation-result, state-info, player-state, flow-result, player-error-info};
+    use types.{validation-result, state-info, player-state, flow-result, player-error-info};
 
     /// A Player instance that manages a flow's lifecycle
     resource player {
@@ -24,10 +24,12 @@ interface player-interface {
         current-state-info: func() -> option<state-info>;
 
         /// Get a value from the data model at the given binding path
-        get-data: func(binding: string) -> result<value, player-error-info>;
+        /// Returns JSON-serialized value
+        get-data: func(binding: string) -> result<string, player-error-info>;
 
         /// Set a value in the data model at the given binding path
-        set-data: func(binding: string, val: value) -> result<_, player-error-info>;
+        /// Value should be JSON-serialized
+        set-data: func(binding: string, value-json: string) -> result<_, player-error-info>;
 
         /// Delete a value from the data model at the given binding path
         delete-data: func(binding: string) -> result<_, player-error-info>;
@@ -60,7 +62,7 @@ interface player-interface {
         /// Register a custom formatter (host must implement it)
         register-formatter: func(name: string);
 
-        /// Evaluate an expression string and return the result
-        evaluate-expression: func(expression: string) -> result<value, player-error-info>;
+        /// Evaluate an expression string and return the result as JSON
+        evaluate-expression: func(expression: string) -> result<string, player-error-info>;
     }
 }

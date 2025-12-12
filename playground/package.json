@@ -1,0 +1,33 @@
+{
+  "name": "player-wasm-playground",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "transpile": "jco transpile ../target/wasm32-wasip2/release/player_wasm.wasm -o src/wasm/generated --map 'player:core/host-callbacks=../host-imports.js'",
+    "prebuild": "pnpm transpile",
+    "predev": "pnpm transpile",
+    "lint": "oxlint --type-aware --ignore-pattern 'node_modules/**' --ignore-pattern 'src/wasm/generated/**' --ignore-pattern '*.svelte' src/",
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css,html,svelte}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css,html,svelte}\"",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "pnpm format && pnpm lint && pnpm typecheck"
+  },
+  "dependencies": {
+    "@bytecodealliance/preview2-shim": "^0.17.0"
+  },
+  "devDependencies": {
+    "@bytecodealliance/jco": "^1.8.0",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "oxlint": "latest",
+    "oxlint-tsgolint": "latest",
+    "prettier": "^3.4.2",
+    "prettier-plugin-svelte": "^3.3.3",
+    "svelte": "^5.16.0",
+    "svelte-check": "^4.1.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

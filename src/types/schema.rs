@@ -70,8 +70,10 @@ impl<'de> Deserialize<'de> for SchemaNode {
             .as_object()
             .ok_or_else(|| serde::de::Error::custom("Expected object"))?;
 
-        // Check if this object has a "type" field - if so, it's a DataType definition
-        if obj.contains_key("type") {
+        // Check if this object has a "type" or "validation" field - if so, it's a DataType definition
+        // A DataType can have validation without an explicit type field
+        if obj.contains_key("type") || obj.contains_key("validation") || obj.contains_key("format")
+        {
             let data_type: DataType =
                 serde_json::from_value(value).map_err(serde::de::Error::custom)?;
             return Ok(SchemaNode {
@@ -118,8 +120,9 @@ impl Serialize for SchemaNode {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DataType {
     /// Base type reference (e.g., "StringType", "IntegerType")
-    #[serde(rename = "type")]
-    pub type_ref: String,
+    /// Optional - a DataType can have just validation without an explicit type
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub type_ref: Option<String>,
 
     /// Validation rules
     #[serde(default, skip_serializing_if = "Option::is_none")]

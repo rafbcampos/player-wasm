@@ -100,6 +100,9 @@ pub mod player;
 pub mod validation;
 pub mod view;
 
+#[cfg(target_arch = "wasm32")]
+mod component;
+
 // Re-export commonly used types
 pub use error::{PlayerError, PlayerResult};
 pub use player::{Player, PlayerCallbacks, PlayerState};

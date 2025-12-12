@@ -1393,3 +1393,107 @@ fn test_all_validators() {
         assert_eq!(results.len(), expected_errors, "Validator failed for binding: {}", binding);
     }
 }
+
+#[test]
+fn test_validation_form_fixture() {
+    let mut player = Player::new(NoOpPlayerCallbacks);
+    
+    let flow_json = r#"{
+        "id": "validation-form",
+        "data": { "email": "", "username": "", "age": null },
+        "navigation": {
+            "BEGIN": "FLOW_1",
+            "FLOW_1": {
+                "startState": "VIEW_Form",
+                "VIEW_Form": {
+                    "state_type": "VIEW",
+                    "ref": "form-view",
+                    "transitions": { "submit": "END_Done" }
+                },
+                "END_Done": { "state_type": "END", "outcome": "submitted" }
+            }
+        },
+        "views": [
+            {
+                "id": "form-view",
+                "type": "collection",
+                "values": [
+                    { "type": "info", "title": "Registration Form", "text": "Fill out all fields" },
+                    { "type": "input", "binding": "email", "label": "Email" },
+                    { "type": "input", "binding": "username", "label": "Username" },
+                    { "type": "input", "binding": "age", "label": "Age" },
+                    { "type": "action", "value": "submit", "label": "Register" }
+                ]
+            }
+        ],
+        "schema": {
+            "email": {
+                "validation": [
+                    { "type": "required", "message": "Email is required" }
+                ]
+            }
+        }
+    }"#;
+    
+    // Start the player
+    player.start(flow_json).expect("Failed to start player");
+    assert_eq!(player.state(), PlayerState::InProgress);
+    
+    // Check we're on the view state
+    let state_info = player.current_state_info().expect("Should have state info");
+    assert_eq!(state_info.state_type, StateType::View);
+    assert_eq!(state_info.view_ref, Some("form-view".to_string()));
+    
+    // Get current view - this should work
+    let view = player.current_view().expect("Should get view result");
+    assert!(view.is_some(), "View should not be None");
+    
+    let view_json = view.unwrap();
+    println!("View JSON: {}", serde_json::to_string_pretty(&view_json).unwrap());
+    
+    // Verify the view structure
+    assert_eq!(view_json["id"], json!("form-view"));
+    assert_eq!(view_json["type"], json!("collection"));
+    assert!(view_json["values"].is_array());
+}
+
+#[test]
+fn test_expression_with_binding_inside() {
+    let mut player = Player::new(NoOpPlayerCallbacks);
+    
+    let flow_json = r#"{
+        "id": "test-expr",
+        "data": { "name": "hello" },
+        "navigation": {
+            "BEGIN": "FLOW_1",
+            "FLOW_1": {
+                "startState": "VIEW_1",
+                "VIEW_1": { "state_type": "VIEW", "ref": "v1", "transitions": {} },
+                "END_Done": { "state_type": "END", "outcome": "done" }
+            }
+        },
+        "views": [{"id": "v1", "type": "text"}]
+    }"#;
+    
+    player.start(flow_json).expect("Failed to start");
+    
+    // Test binding outside expression
+    let result1 = player.evaluate_expression("{{name}}");
+    println!("{{name}} = {:?}", result1);
+    
+    // Test binding inside expression
+    let result2 = player.evaluate_expression("@[{{name}}]@");
+    println!("@[{{name}}]@ = {:?}", result2);
+    
+    // Test simple expression
+    let result3 = player.evaluate_expression("@[1 + 1]@");
+    println!("@[1 + 1]@ = {:?}", result3);
+    
+    // Test binding as identifier
+    let result4 = player.evaluate_expression("@[name]@");
+    println!("@[name]@ = {:?}", result4);
+    
+    assert_eq!(result1.unwrap(), json!("hello"));
+    assert_eq!(result2.unwrap(), json!("hello"));
+    assert_eq!(result4.unwrap(), json!("hello"));
+}

@@ -2,16 +2,6 @@ package player:core@0.1.0;
 
 /// Shared types used across the Player interface
 interface types {
-    /// A JSON-compatible value representation
-    variant value {
-        null,
-        bool(bool),
-        number(f64),
-        string(string),
-        array(list<value>),
-        object(list<tuple<string, value>>),
-    }
-
     /// Validation severity level
     enum validation-severity {
         error,
@@ -71,7 +61,8 @@ interface types {
     /// Result when a flow completes
     record flow-result {
         outcome: option<string>,
-        data: value,
+        /// JSON-serialized data
+        data-json: string,
     }
 
     /// Error codes for categorizing errors

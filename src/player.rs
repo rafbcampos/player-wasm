@@ -9,7 +9,7 @@
 
 use crate::data::DataModel;
 use crate::error::{PlayerError, PlayerResult};
-use crate::expression::{EvaluatorCallbacks, FunctionRegistry};
+use crate::expression::{Evaluator, EvaluatorCallbacks, FunctionRegistry};
 use crate::navigation::{NavigationFSM, StateInfo, StateType};
 use crate::types::flow::Flow;
 use crate::types::JsonValue;
@@ -411,13 +411,19 @@ impl<C: PlayerCallbacks> Player<C> {
             )?;
         }
 
-        // Notify validation changes if any
-        let all_results = self.validation.get_all_results();
-        if !all_results.is_empty() {
+        // Always notify validation changes so UI can clear resolved errors
+        if !changes.is_empty() {
+            let all_results = self.validation.get_all_results();
             self.callbacks.on_validation_change(&all_results);
         }
 
         Ok(())
+    }
+
+    /// Evaluate an expression string using the current data model
+    pub fn evaluate_expression(&self, expression: &str) -> PlayerResult<JsonValue> {
+        let evaluator = Evaluator::new(&self.data, &self.functions, &self.callbacks);
+        evaluator.evaluate_string(expression)
     }
 }
 
