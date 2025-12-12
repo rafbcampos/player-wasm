@@ -1,0 +1,40 @@
+[package]
+name = "player-wasm"
+version = "0.1.0"
+edition = "2024"
+description = "A high-performance WASM-based Player UI engine"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# WIT bindings for WASI Component Model
+wit-bindgen = "0.49"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Error handling
+thiserror = "2.0"
+
+# Lexer for expression parsing
+logos = "0.16"
+
+# Regex for pattern validation (lightweight, WASM-compatible)
+regex-lite = "0.1"
+
+[dev-dependencies]
+# Testing utilities
+pretty_assertions = "1.4"
+proptest = "1.9"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+
+[profile.dev]
+opt-level = 0
+debug = true

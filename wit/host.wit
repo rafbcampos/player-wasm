@@ -1,0 +1,75 @@
+package player:core@0.1.0;
+
+/// Host-provided callbacks that the Player component imports
+interface host-callbacks {
+    use types.{validation-result, state-info, player-error-info};
+
+    /// Called when the player needs to render an asset
+    /// The host is responsible for platform-specific rendering
+    /// Returns rendered output or processes side effects
+    render-asset: func(asset-json: string) -> result<string, string>;
+
+    /// Called when an expression contains a function call to a host-registered function
+    /// Args: function name, JSON-serialized array of arguments
+    /// Returns: JSON-serialized result value
+    call-expression-function: func(name: string, args-json: string) -> result<string, string>;
+
+    /// Called when validation requires a custom validator not built into the player
+    /// Returns list of validation results (empty if valid)
+    call-validator: func(
+        name: string,
+        value-json: string,
+        options-json: string
+    ) -> result<list<validation-result>, string>;
+
+    /// Called when formatting a value for display
+    call-formatter: func(
+        name: string,
+        value-json: string,
+        options-json: string
+    ) -> result<string, string>;
+
+    /// Called when deformatting a user input value for storage
+    call-deformatter: func(
+        name: string,
+        value-json: string,
+        options-json: string
+    ) -> result<string, string>;
+
+    /// Called when navigation reaches an EXTERNAL state
+    /// Host should return the transition name to take
+    handle-external-state: func(
+        ref-id: string,
+        state-json: string
+    ) -> result<string, string>;
+
+    /// Event: Navigation state has changed
+    on-state-change: func(info: state-info);
+
+    /// Event: Data at a binding has changed
+    on-data-change: func(binding: string, old-value-json: string, new-value-json: string);
+
+    /// Event: Validation results have changed
+    on-validation-change: func(results: list<validation-result>);
+
+    /// Event: A flow has started
+    on-flow-start: func(flow-id: string);
+
+    /// Event: A flow has ended
+    on-flow-end: func(flow-id: string, outcome: option<string>);
+
+    /// Event: An error occurred
+    on-error: func(error: player-error-info);
+
+    /// Logging: informational message
+    log-info: func(message: string);
+
+    /// Logging: debug message
+    log-debug: func(message: string);
+
+    /// Logging: warning message
+    log-warn: func(message: string);
+
+    /// Logging: error message
+    log-error: func(message: string);
+}

@@ -1,0 +1,10 @@
+package player:core@0.1.0;
+
+/// The Player world defines the component's imports and exports
+world player-world {
+    /// Import host-provided callback functions
+    import host-callbacks;
+
+    /// Export the player interface
+    export player-interface;
+}

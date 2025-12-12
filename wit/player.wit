@@ -1,0 +1,66 @@
+package player:core@0.1.0;
+
+/// The main Player interface exported by this component
+interface player-interface {
+    use types.{value, validation-result, state-info, player-state, flow-result, player-error-info};
+
+    /// A Player instance that manages a flow's lifecycle
+    resource player {
+        /// Create a new Player instance
+        constructor();
+
+        /// Start a flow from a JSON string
+        /// The flow JSON must conform to the Player content schema
+        start: func(flow-json: string) -> result<_, player-error-info>;
+
+        /// Get the current player lifecycle state
+        state: func() -> player-state;
+
+        /// Get the current view as resolved JSON (with bindings/expressions evaluated)
+        /// Returns None if not on a VIEW state
+        current-view: func() -> option<string>;
+
+        /// Get current navigation state information
+        current-state-info: func() -> option<state-info>;
+
+        /// Get a value from the data model at the given binding path
+        get-data: func(binding: string) -> result<value, player-error-info>;
+
+        /// Set a value in the data model at the given binding path
+        set-data: func(binding: string, val: value) -> result<_, player-error-info>;
+
+        /// Delete a value from the data model at the given binding path
+        delete-data: func(binding: string) -> result<_, player-error-info>;
+
+        /// Trigger a navigation transition with the given action name
+        transition: func(action: string) -> result<_, player-error-info>;
+
+        /// Get validation results, optionally filtered by binding
+        get-validations: func(binding: option<string>) -> list<validation-result>;
+
+        /// Force a validation check and return results
+        validate: func() -> list<validation-result>;
+
+        /// Get the flow result (only available when state is Completed)
+        flow-result: func() -> option<flow-result>;
+
+        /// Subscribe to changes at a binding path
+        /// Returns a subscription ID for later unsubscription
+        subscribe: func(binding: string) -> u64;
+
+        /// Unsubscribe from changes
+        unsubscribe: func(subscription-id: u64);
+
+        /// Register a custom expression function (host must implement it)
+        register-function: func(name: string);
+
+        /// Register a custom validator (host must implement it)
+        register-validator: func(name: string);
+
+        /// Register a custom formatter (host must implement it)
+        register-formatter: func(name: string);
+
+        /// Evaluate an expression string and return the result
+        evaluate-expression: func(expression: string) -> result<value, player-error-info>;
+    }
+}
